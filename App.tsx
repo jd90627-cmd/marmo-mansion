@@ -7,14 +7,15 @@ import ProductGallery from './components/ProductGallery';
 import Footer from './components/Footer';
 import ConciergeChat from './components/ConciergeChat';
 
-// ✨ 修正後的資料規格：直接對應 Strapi 5 的簡潔結構
+// 雲端後台網址 (您的 Calm Ball 專屬地址)
+const API_URL = "https://calm-ball-e9a9fb4669.strapi.app";
+
 interface MasterpieceData {
   id: number;
   documentId: string;
   Name: string;
   Tagline: string;
   Description: string;
-  // 注意這裡：Image 直接就是一個陣列，沒有 data 包裝了
   Image: {
     id: number;
     url: string;
@@ -25,13 +26,14 @@ const App: React.FC = () => {
   const [masterpieces, setMasterpieces] = useState<MasterpieceData[]>([]);
 
   useEffect(() => {
-    axios.get('http://localhost:1337/api/masterpieces?populate=*')
+    // 呼叫雲端 API
+    axios.get(`${API_URL}/api/masterpieces?populate=*`)
       .then(response => {
-        console.log("Cargo Arrived:", response.data.data); 
+        console.log("Cloud Cargo Arrived:", response.data.data); 
         setMasterpieces(response.data.data);
       })
       .catch(error => {
-        console.error("Shipping Error:", error);
+        console.error("Cloud Shipping Error:", error);
       });
   }, []);
 
@@ -45,14 +47,14 @@ const App: React.FC = () => {
         <Hero />
 
         {/* =========================================================================
-            ✨ 總監專屬動態展廳 (New Arrivals)
+            ✨ 雲端連線展示區 (Connected to Cloud)
            ========================================================================= */}
         {masterpieces.length > 0 && (
           <section className="py-32 px-6 bg-white/5 relative z-20 border-b border-bronze/10">
              <div className="max-w-7xl mx-auto">
                 <div className="text-center mb-16">
                   <span className="text-[10px] tracking-[0.6em] uppercase text-bronze font-bold block mb-4">
-                    Live from the Vault
+                    Live from Strapi Cloud
                   </span>
                   <h2 className="text-4xl md:text-6xl font-display text-onyx">
                     NEW ARRIVALS
@@ -61,15 +63,14 @@ const App: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
                   {masterpieces.map((item) => {
-                    // ✨ 關鍵修正：直接從 item.Image[0] 拿資料
+                    // 圖片網址加上雲端前綴
                     const hasImage = item.Image && item.Image.length > 0;
                     const imageUrl = hasImage 
-                      ? `http://localhost:1337${item.Image![0].url}`
+                      ? `${API_URL}${item.Image![0].url}`
                       : 'https://via.placeholder.com/800x600?text=No+Image';
 
                     return (
                       <div key={item.id} className="group cursor-pointer">
-                        {/* 圖片區塊 */}
                         <div className="relative overflow-hidden aspect-[4/3] mb-8 shadow-2xl">
                            <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-all duration-700 z-10"></div>
                            <img 
@@ -79,7 +80,6 @@ const App: React.FC = () => {
                            />
                         </div>
                         
-                        {/* 文字區塊 */}
                         <div className="text-center md:text-left">
                            <span className="text-xs text-bronze tracking-[0.3em] uppercase block mb-3 font-serif italic">
                              {item.Tagline || "Italian Masterpiece"}
@@ -100,7 +100,6 @@ const App: React.FC = () => {
         )}
         {/* ========================================================================= */}
         
-        {/* 保留原本的 Heritage 區塊 */}
         <section id="heritage" className="py-60 px-6 flex flex-col items-center justify-center text-center bg-transparent relative overflow-hidden">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-48 bg-gradient-to-b from-bronze/30 to-transparent"></div>
           <div className="max-w-5xl relative z-10 reveal">
@@ -118,7 +117,6 @@ const App: React.FC = () => {
         <DualEntrance />
         <ProductGallery />
 
-        {/* 保留原本的 Academy 區塊 */}
         <section id="academy" className="relative h-screen overflow-hidden group">
           <img 
             src="https://images.unsplash.com/photo-1544457070-4cd773b4d71e?auto=format&fit=crop&q=80&w=2000" 
